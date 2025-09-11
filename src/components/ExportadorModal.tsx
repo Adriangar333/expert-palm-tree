@@ -7,7 +7,7 @@ import { Download } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { utils, writeFile } from "xlsx";
-import { formatearFecha } from "@/lib/utils"; // Import the function
+import { formatearFecha, getDireccion } from "@/lib/utils"; // Import the functions
 
 // An interface that more closely matches the full production data
 interface Produccion {
@@ -56,6 +56,9 @@ export default function ExportadorModal({ data, title }: ExportadorModalProps) {
       keys.map(key => {
         if (key === "FECHA RESOLUCION") {
           return formatearFecha(p[key]);
+        }
+        if (key === "DIRECCION") {
+          return getDireccion(p);
         }
         return p[key] || 'N/A'; // Handle undefined or null values
       })

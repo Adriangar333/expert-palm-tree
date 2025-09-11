@@ -42,3 +42,13 @@ export const formatearFecha = (fecha: any): string => {
   const date = parseDate(fecha);
   return date ? date.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' }) : 'N/A';
 };
+
+export const getDireccion = (dato: any): string => {
+  const posiblesColumnas = ["DIRECCION", "DIRECCIÓN"];
+  for (const col of posiblesColumnas) {
+    if (dato[col] && String(dato[col]).trim()) {
+      return String(dato[col]).trim();
+    }
+  }
+  return 'N/A';
+};

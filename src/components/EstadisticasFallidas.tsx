@@ -9,7 +9,7 @@ import ExportadorTablaFallidas from "./ExportadorTablaFallidas";
 import ExportadorComparativa from "./ExportadorComparativa";
 import ExportadorModal from "./ExportadorModal";
 import GraficoFallidas from "./GraficoFallidas";
-import { parseDate, formatearFecha } from "@/lib/utils";
+import { parseDate, formatearFecha, getDireccion } from "@/lib/utils";
 
 interface Produccion {
   "VISITA FALLIDA": string;
@@ -100,15 +100,7 @@ export default function EstadisticasFallidas({ produccion }: EstadisticasFallida
     </Card>
   );
 
-  const getDireccion = (dato: Produccion): string => {
-    const posiblesColumnas = ["DIRECCION", "DIRECCIÓN"];
-    for (const col of posiblesColumnas) {
-      if (dato[col] && String(dato[col]).trim()) {
-        return String(dato[col]).trim();
-      }
-    }
-    return 'N/A';
-  };
+  
 
   const renderModal = () => {
     if (!modalData) return null;
