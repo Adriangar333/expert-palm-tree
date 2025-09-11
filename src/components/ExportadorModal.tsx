@@ -7,6 +7,7 @@ import { Download } from "lucide-react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { utils, writeFile } from "xlsx";
+import { formatearFecha } from "@/lib/utils"; // Import the function
 
 // An interface that more closely matches the full production data
 interface Produccion {
@@ -26,30 +27,6 @@ interface ExportadorModalProps {
 
 export default function ExportadorModal({ data, title }: ExportadorModalProps) {
   const [formato, setFormato] = useState<"excel" | "pdf">("pdf"); // Default to PDF as it was the issue
-
-  const parseDate = (fecha: any): Date | null => {
-    if (!fecha) return null;
-    if (fecha instanceof Date) return fecha;
-    if (typeof fecha === 'number' && fecha > 1) {
-      return new Date(Math.round((fecha - 25569) * 86400 * 1000));
-    }
-    if (typeof fecha === 'string' && fecha.includes('/')) {
-      const parts = fecha.split('/');
-      if (parts.length === 3) {
-        return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-      }
-    }
-    const date = new Date(fecha);
-    if (!isNaN(date.getTime())) {
-      return date;
-    }
-    return null;
-  };
-
-  const formatearFecha = (fecha: any): string => {
-    const date = parseDate(fecha);
-    return date ? date.toLocaleDateString('es-ES', { year: 'numeric', month: '2-digit', day: '2-digit' }) : 'N/A';
-  };
 
   const generarReporteExcel = () => {
     const ws = utils.json_to_sheet(data.map(p => ({

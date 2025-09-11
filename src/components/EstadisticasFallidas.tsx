@@ -9,13 +9,17 @@ import ExportadorTablaFallidas from "./ExportadorTablaFallidas";
 import ExportadorComparativa from "./ExportadorComparativa";
 import ExportadorModal from "./ExportadorModal";
 import GraficoFallidas from "./GraficoFallidas";
+import { parseDate, formatearFecha } from "@/lib/utils";
 
 interface Produccion {
   "VISITA FALLIDA": string;
   "TIPO O/S": string;
   "NIS": string;
+  "NRO OT/OS": string;
   "FECHA RESOLUCION": any;
-  [key: string]: any; // Allow other properties
+  "DIRECCION": string;
+  "ESTADO DE ACTIVIDAD": string;
+  [key: string]: any;
 }
 
 interface EstadisticasFallidasProps {
@@ -24,25 +28,6 @@ interface EstadisticasFallidasProps {
 
 export default function EstadisticasFallidas({ produccion }: EstadisticasFallidasProps) {
   const [modalData, setModalData] = useState<{ titulo: string; datos: Produccion[] } | null>(null);
-
-  const parseDate = (fecha: any): Date | null => {
-    if (!fecha) return null;
-    if (fecha instanceof Date) return fecha;
-    if (typeof fecha === 'number' && fecha > 1) {
-      return new Date(Math.round((fecha - 25569) * 86400 * 1000));
-    }
-    if (typeof fecha === 'string' && fecha.includes('/')) {
-      const parts = fecha.split('/');
-      if (parts.length === 3) {
-        return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
-      }
-    }
-    const date = new Date(fecha);
-    if (!isNaN(date.getTime())) {
-      return date;
-    }
-    return null;
-  };
 
   const ahora = new Date();
   const mesActual = ahora.getMonth();
@@ -115,10 +100,21 @@ export default function EstadisticasFallidas({ produccion }: EstadisticasFallida
     </Card>
   );
 
+  const getDireccion = (dato: Produccion): string => {
+    const posiblesColumnas = ["DIRECCION", "DIRECCIÓN"];
+    for (const col of posiblesColumnas) {
+      if (dato[col] && String(dato[col]).trim()) {
+        return String(dato[col]).trim();
+      }
+    }
+    return 'N/A';
+  };
+
   const renderModal = () => {
     if (!modalData) return null;
 
-    const headers = modalData.datos.length > 0 ? Object.keys(modalData.datos[0]) : [];
+    const columns = ["NIS", "Tipo O/S", "Nro. OT/OS", "Fecha Resolución", "Dirección", "Estado Actividad"];
+    const keys = ["NIS", "TIPO O/S", "NRO OT/OS", "FECHA RESOLUCION", "DIRECCION", "ESTADO DE ACTIVIDAD"];
 
     return (
       <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-50">
@@ -138,13 +134,21 @@ export default function EstadisticasFallidas({ produccion }: EstadisticasFallida
             <Table>
               <TableHeader>
                 <TableRow>
-                  {headers.map(header => <TableHead key={header}>{header}</TableHead>)}
+                  {columns.map(header => <TableHead key={header}>{header}</TableHead>)}
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {modalData.datos.map((dato, index) => (
                   <TableRow key={index}>
-                    {headers.map(header => <TableCell key={header}>{dato[header]}</TableCell>)}
+                    {keys.map(key => (
+                      <TableCell key={key}>
+                        {key === "DIRECCION"
+                          ? getDireccion(dato)
+                          : key === "FECHA RESOLUCION"
+                          ? formatearFecha(dato[key])
+                          : (dato[key] || 'N/A')}
+                      </TableCell>
+                    ))}
                   </TableRow>
                 ))}
               </TableBody>
